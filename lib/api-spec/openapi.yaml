@@ -3,20 +3,33 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Vault Enterprise Document Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: files
+    description: File asset management
+  - name: folders
+    description: Folder management
+  - name: shares
+    description: File sharing
+  - name: approvals
+    description: Approval workflows
+  - name: activity
+    description: Activity feed
+  - name: dashboard
+    description: Dashboard statistics
+  - name: search
+    description: Search across assets
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,448 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /files:
+    get:
+      operationId: listFiles
+      tags: [files]
+      summary: List files
+      parameters:
+        - in: query
+          name: folderId
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: fileType
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [draft, published, archived, pending_approval]
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 50
+          required: false
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            default: 0
+          required: false
+      responses:
+        "200":
+          description: List of files
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  files:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/File"
+                  total:
+                    type: integer
+                required: [files, total]
+    post:
+      operationId: createFile
+      tags: [files]
+      summary: Create a file record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFileRequest"
+      responses:
+        "201":
+          description: File created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/File"
+
+  /files/{id}:
+    get:
+      operationId: getFile
+      tags: [files]
+      summary: Get file details
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: File details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/File"
+    put:
+      operationId: updateFile
+      tags: [files]
+      summary: Update file
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFileRequest"
+      responses:
+        "200":
+          description: Updated file
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/File"
+    delete:
+      operationId: deleteFile
+      tags: [files]
+      summary: Delete file
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /folders:
+    get:
+      operationId: listFolders
+      tags: [folders]
+      summary: List folders
+      parameters:
+        - in: query
+          name: parentId
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of folders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  folders:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Folder"
+                required: [folders]
+    post:
+      operationId: createFolder
+      tags: [folders]
+      summary: Create a folder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFolderRequest"
+      responses:
+        "201":
+          description: Folder created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Folder"
+
+  /folders/{id}:
+    get:
+      operationId: getFolder
+      tags: [folders]
+      summary: Get folder with contents
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Folder with contents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FolderWithContents"
+    put:
+      operationId: updateFolder
+      tags: [folders]
+      summary: Update folder
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFolderRequest"
+      responses:
+        "200":
+          description: Updated folder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Folder"
+    delete:
+      operationId: deleteFolder
+      tags: [folders]
+      summary: Delete folder
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /shares:
+    get:
+      operationId: listShares
+      tags: [shares]
+      summary: List file shares
+      parameters:
+        - in: query
+          name: fileId
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of shares
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  shares:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Share"
+                required: [shares]
+    post:
+      operationId: createShare
+      tags: [shares]
+      summary: Share a file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateShareRequest"
+      responses:
+        "201":
+          description: Share created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Share"
+
+  /shares/{id}:
+    delete:
+      operationId: deleteShare
+      tags: [shares]
+      summary: Remove share
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /approvals:
+    get:
+      operationId: listApprovals
+      tags: [approvals]
+      summary: List approval requests
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, approved, rejected, cancelled]
+          required: false
+        - in: query
+          name: fileId
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of approval requests
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  approvals:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ApprovalRequest"
+                required: [approvals]
+    post:
+      operationId: createApproval
+      tags: [approvals]
+      summary: Create approval request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApprovalRequest"
+      responses:
+        "201":
+          description: Approval request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequest"
+
+  /approvals/{id}:
+    get:
+      operationId: getApproval
+      tags: [approvals]
+      summary: Get approval request details
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Approval request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequest"
+    put:
+      operationId: updateApproval
+      tags: [approvals]
+      summary: Approve or reject a request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateApprovalRequest"
+      responses:
+        "200":
+          description: Updated approval
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalRequest"
+
+  /activity:
+    get:
+      operationId: listActivity
+      tags: [activity]
+      summary: Get recent activity feed
+      parameters:
+        - in: query
+          name: fileId
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 30
+          required: false
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activity:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ActivityEntry"
+                required: [activity]
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /search:
+    get:
+      operationId: searchAssets
+      tags: [search]
+      summary: Search files and folders
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [all, files, folders]
+            default: all
+          required: false
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResults"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +486,435 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    File:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        fileType:
+          type: string
+        mimeType:
+          type: string
+        size:
+          type: integer
+        folderId:
+          type: string
+          nullable: true
+        folderName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published, archived, pending_approval]
+        tags:
+          type: array
+          items:
+            type: string
+        uploadedBy:
+          type: string
+        description:
+          type: string
+          nullable: true
+        version:
+          type: integer
+        downloadUrl:
+          type: string
+          nullable: true
+        sharesCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - fileType
+        - mimeType
+        - size
+        - status
+        - tags
+        - uploadedBy
+        - version
+        - sharesCount
+        - createdAt
+        - updatedAt
+
+    CreateFileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        fileType:
+          type: string
+        mimeType:
+          type: string
+        size:
+          type: integer
+        folderId:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published, archived, pending_approval]
+          default: draft
+        tags:
+          type: array
+          items:
+            type: string
+        uploadedBy:
+          type: string
+        description:
+          type: string
+          nullable: true
+        downloadUrl:
+          type: string
+          nullable: true
+      required: [name, fileType, mimeType, size, uploadedBy]
+
+    UpdateFileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        folderId:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published, archived, pending_approval]
+        tags:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+          nullable: true
+
+    Folder:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+        parentName:
+          type: string
+          nullable: true
+        fileCount:
+          type: integer
+        subfolderCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, fileCount, subfolderCount, createdAt, updatedAt]
+
+    FolderWithContents:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+        parentName:
+          type: string
+          nullable: true
+        subfolders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Folder"
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/File"
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, subfolders, files, createdAt]
+
+    CreateFolderRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+      required: [name]
+
+    UpdateFolderRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+
+    Share:
+      type: object
+      properties:
+        id:
+          type: string
+        fileId:
+          type: string
+        fileName:
+          type: string
+        sharedWith:
+          type: string
+        sharedWithName:
+          type: string
+        permission:
+          type: string
+          enum: [view, edit, admin]
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, fileId, fileName, sharedWith, sharedWithName, permission, createdAt]
+
+    CreateShareRequest:
+      type: object
+      properties:
+        fileId:
+          type: string
+        sharedWith:
+          type: string
+        sharedWithName:
+          type: string
+        permission:
+          type: string
+          enum: [view, edit, admin]
+          default: view
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+      required: [fileId, sharedWith, sharedWithName]
+
+    ApprovalRequest:
+      type: object
+      properties:
+        id:
+          type: string
+        fileId:
+          type: string
+        fileName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        requestedBy:
+          type: string
+        requestedByName:
+          type: string
+        approvers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Approver"
+        status:
+          type: string
+          enum: [pending, approved, rejected, cancelled]
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        comments:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - fileId
+        - fileName
+        - title
+        - requestedBy
+        - requestedByName
+        - approvers
+        - status
+        - createdAt
+        - updatedAt
+
+    Approver:
+      type: object
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+      required: [userId, name, status]
+
+    CreateApprovalRequest:
+      type: object
+      properties:
+        fileId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        approverIds:
+          type: array
+          items:
+            type: string
+        approverNames:
+          type: array
+          items:
+            type: string
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        requestedBy:
+          type: string
+        requestedByName:
+          type: string
+      required: [fileId, title, approverIds, approverNames, requestedBy, requestedByName]
+
+    UpdateApprovalRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [approved, rejected, cancelled]
+        comments:
+          type: string
+          nullable: true
+        approverId:
+          type: string
+      required: [status]
+
+    ActivityEntry:
+      type: object
+      properties:
+        id:
+          type: string
+        fileId:
+          type: string
+          nullable: true
+        fileName:
+          type: string
+          nullable: true
+        folderId:
+          type: string
+          nullable: true
+        folderName:
+          type: string
+          nullable: true
+        action:
+          type: string
+          enum:
+            [
+              uploaded,
+              downloaded,
+              shared,
+              approved,
+              rejected,
+              moved,
+              deleted,
+              renamed,
+              commented,
+              approval_requested,
+            ]
+        performedBy:
+          type: string
+        performedByName:
+          type: string
+        metadata:
+          type: object
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, action, performedBy, performedByName, createdAt]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalFiles:
+          type: integer
+        totalFolders:
+          type: integer
+        totalShares:
+          type: integer
+        pendingApprovals:
+          type: integer
+        recentUploads:
+          type: integer
+        storageUsedBytes:
+          type: integer
+        filesByType:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+            required: [type, count]
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityEntry"
+      required:
+        - totalFiles
+        - totalFolders
+        - totalShares
+        - pendingApprovals
+        - recentUploads
+        - storageUsedBytes
+        - filesByType
+        - recentActivity
+
+    SearchResults:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/File"
+        folders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Folder"
+        total:
+          type: integer
+      required: [files, folders, total]

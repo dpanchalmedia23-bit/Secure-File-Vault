@@ -1,0 +1,39 @@
+diff --git a/dist/cjs/modules/createDOMProps/index.js b/dist/cjs/modules/createDOMProps/index.js
+index d643013ccf5b6e343a4aa468346cd02a10a45035..a14c35e079e61412038f547f7bc5088b5d5fa5ac 100644
+--- a/dist/cjs/modules/createDOMProps/index.js
++++ b/dist/cjs/modules/createDOMProps/index.js
+@@ -817,7 +817,7 @@ var createDOMProps = (elementType, props, options) => {
+     domProps.className = className;
+   }
+   if (inlineStyle) {
+-    domProps.style = inlineStyle;
++    domProps.style = Array.isArray(inlineStyle) ? Object.assign.apply(Object, [{}].concat(inlineStyle.filter(Boolean))) : inlineStyle;
+   }
+ 
+   // OTHER
+diff --git a/dist/modules/createDOMProps/index.js b/dist/modules/createDOMProps/index.js
+index 18f5e8b769d49d0168e109a1e8b4a402a5a39f79..16f7af861f4c53b8fff0df46748f0ccc5ad2187a 100644
+--- a/dist/modules/createDOMProps/index.js
++++ b/dist/modules/createDOMProps/index.js
+@@ -813,7 +813,7 @@ var createDOMProps = (elementType, props, options) => {
+     domProps.className = className;
+   }
+   if (inlineStyle) {
+-    domProps.style = inlineStyle;
++    domProps.style = Array.isArray(inlineStyle) ? Object.assign.apply(Object, [{}].concat(inlineStyle.filter(Boolean))) : inlineStyle;
+   }
+ 
+   // OTHER
+diff --git a/src/modules/createDOMProps/index.js b/src/modules/createDOMProps/index.js
+index 4144dbc6f623331d8993e2046862a7699ba172a4..316cd9c6f0052cb97c5045e640308db262ca9e55 100644
+--- a/src/modules/createDOMProps/index.js
++++ b/src/modules/createDOMProps/index.js
+@@ -891,7 +891,7 @@ const createDOMProps = (elementType, props, options) => {
+     domProps.className = className;
+   }
+   if (inlineStyle) {
+-    domProps.style = inlineStyle;
++    domProps.style = Array.isArray(inlineStyle) ? Object.assign.apply(Object, [{}].concat(inlineStyle.filter(Boolean))) : inlineStyle;
+   }
+ 
+   // OTHER
