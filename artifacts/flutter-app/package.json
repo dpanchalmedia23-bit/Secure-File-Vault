@@ -4,10 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "vite build --config vite.config.ts",
-    "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "dev": "node proxy.mjs & flutter run -d web-server --web-port 20524 --web-hostname 127.0.0.1 < /dev/null",
+    "build": "flutter build web --base-href /flutter-app/ --output build/web",
+    "typecheck": "echo 'Flutter project - no TS typecheck'"
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.10.0",
